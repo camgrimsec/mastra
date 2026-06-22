@@ -2941,23 +2941,29 @@ export class Session<TState = unknown> {
   }
 
   /**
-   * Respond to a suspended `submit_plan` tool call. On rejection the plan-mode
-   * run resumes with the feedback (an ordinary tool resume). On approval the
-   * parked plan-mode suspension is abandoned and the session switches to the
-   * host's transition (execution) mode; that switch aborts the plan-mode run, so
-   * the next signal drives the fresh default-mode run.
+   * Respond to a suspended `submit_plan` tool call. On rejection the suspension
+   * is dropped and the run is aborted so the agent stops immediately; the user
+   * provides revision feedback as a normal chat message in the next turn. On
+   * approval the parked plan-mode suspension is abandoned and the session
+   * switches to the host's transition (execution) mode; that switch aborts the
+   * plan-mode run, so the next signal drives the fresh default-mode run.
    */
   private async handlePlanApprovalResume({
     toolCallId,
     response,
-    requestContext,
+    requestContext: _requestContext,
   }: {
     toolCallId: string;
     response: { action: 'approved' | 'rejected'; feedback?: string };
     requestContext?: RequestContext;
   }): Promise<void> {
     if (response.action === 'rejected') {
-      await this.resumeToolCall({ resumeData: response, toolCallId, requestContext });
+      // Drop the suspension and abort the run immediately. The incomplete tool
+      // call is stripped from the next run's message history by the default
+      // `filterIncompleteToolCalls: true` behavior, so no tool result is needed.
+      this.suspensions.delete({ toolCallId });
+      this.displayState.deletePendingSuspension(toolCallId);
+      this.abortRun();
       return;
     }
 
