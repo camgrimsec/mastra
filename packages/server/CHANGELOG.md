@@ -1,5 +1,12 @@
 # @mastra/server
 
+## 1.46.0-alpha.2
+
+### Patch Changes
+
+- Updated dependencies [[`6a1428a`](https://github.com/mastra-ai/mastra/commit/6a1428a23133fc070fc6c1caa08d28f3ba4fe5ff)]:
+  - @mastra/core@1.46.0-alpha.2
+
 ## 1.46.0-alpha.1
 
 ### Patch Changes
